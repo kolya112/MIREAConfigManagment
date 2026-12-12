@@ -22,7 +22,10 @@ namespace MIREAConfigManagment
 
                 string? input = Console.ReadLine();
 
-                if (string.IsNullOrEmpty(input))
+                if (input == null)
+                    return;
+
+                if (input.Length == 0)
                     continue;
 
                 input = ResolveEnvVariables(input);

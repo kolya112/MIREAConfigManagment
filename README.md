@@ -1,6 +1,6 @@
 # C# UNIX-like Shell Emulator
 
-Кроссплатформенный эмулятор UNIX-like командной строки для ОС Windows / Linux / macOS, поддерживающий определенный перечень команд, выполняющихся в среде реальной ОС.
+Кроссплатформенный эмулятор командной строки UNIX для Windows, Linux и macOS.
 
 ## Возможности
 
@@ -17,18 +17,12 @@
 | `echo`  | Вывод строки в консоль | `echo $PATH` |
 | `regvar` | Создание переменной окружения (для текущего процесса) | `regvar TEST_HOME /home/test` |
 
-## Требования
+## Сборка и запуск
 
-Для запуска программы требуется установленная среда выполнения [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+Для сборки и запуска из исходников нужен .NET 10 SDK. Выполни команды из корня репозитория.
 
-Для сборки решения необходимы установленные инструменты разработчика [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-
-## Сборка решения
-
-### Сборка CLI
-
-Необходимо воспользоваться командой `dotnet build -c Release` из корня проекта терминала (`../src/MIREAConfigManagment`) для сборки проекта CLI.
-
-### Выполнение тестов
-
-Для выполнения тестов необходимо воспользоваться командой `dotnet test` из корня проекта тестирования (`../tests/REPLTests`).
+```sh
+dotnet build src/MIREAConfigManagment -c Release
+dotnet test tests/REPLTests
+dotnet run --project src/MIREAConfigManagment
+```

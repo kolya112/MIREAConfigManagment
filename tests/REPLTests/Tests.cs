@@ -6,7 +6,7 @@ namespace REPLTests
     public class Tests
     {
         [Fact]
-        public void RandomTextCommandType()
+        public void UnknownCommand()
         {
             var standartOut = Console.Out;
             using var stringWriter = new StringWriter();
@@ -14,8 +14,7 @@ namespace REPLTests
 
             try
             {
-                var rnd = new Random();
-                string input = rnd.GetHexString(rnd.Next(50));
+                const string input = "unknown_test_command";
 
                 CommandsEngine.Parse(input);
 

@@ -20,7 +20,10 @@ namespace MIREAConfigManagment
 
                 string? input = Console.ReadLine();
 
-                if (string.IsNullOrEmpty(input))
+                if (input == null)
+                    return;
+
+                if (input.Length == 0)
                     continue;
 
                 input = ResolveEnvVariables(input);
@@ -56,8 +59,14 @@ namespace MIREAConfigManagment
                     {
                         Console.Write(Global.Prompt);
                         Console.WriteLine(command);
-                        string resolvedCommand = ResolveEnvVariables(command);
-                        Commands.CommandsEngine.Parse(resolvedCommand);
+                        try
+                        {
+                            Commands.CommandsEngine.Parse(ResolveEnvVariables(command));
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            Console.WriteLine(ex.Message);
+                        }
                     }
                 }
             }

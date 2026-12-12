@@ -25,11 +25,13 @@ namespace MIREAConfigManagment
             {
                 try
                 {
-                    DirectoryModel? rootDir = JsonSerializer.Deserialize<DirectoryModel>(File.ReadAllText(Global.VFSPath));
+                    var rootDir = JsonSerializer.Deserialize<DirectoryModel>(
+                        File.ReadAllText(Global.VFSPath));
                     if (rootDir != null)
                     {
+                        RestoreHeads(rootDir);
                         Global.RootDirectory = rootDir;
-                        RestoreHeads();
+                        Global.CurrentDirectory = rootDir;
                     }
                     else
                         Console.WriteLine("Некорректный формат VFS в предоставленном файле VFS");
@@ -90,43 +92,27 @@ namespace MIREAConfigManagment
         /// <returns>Модель директории DirectoryModel, иначе null</returns>
         internal static DirectoryModel? FindDirectory(string path, DirectoryModel? current = null)
         {
-            if (string.IsNullOrEmpty(path)) 
+            if (string.IsNullOrEmpty(path))
                 return null;
 
-            if (current == null) 
-                current = Global.CurrentDirectory;
+            DirectoryModel? directory = path.StartsWith('/')
+                ? Global.RootDirectory
+                : current ?? Global.CurrentDirectory;
 
-            while (path.Contains("//")) 
-                path = path.Replace("//", "/");
-
-            if (path == "/") 
-                return Global.RootDirectory;
-            else if (path == ".") 
-                return current;
-            else if (path == "..") 
-                return current.HeadDirectory ?? current;
-
-            if (!path.Contains('/')) 
-                return FindLocalDirectory(path, current);
-
-            string[] parts = path.Split('/', 2);
-
-            if (parts[0] == "" && parts[1] != "")
-                return FindDirectory(parts[1], Global.RootDirectory);
-            else if (parts[0] != "" && parts[1] == "")
-                return FindDirectory(parts[0], current);
-            else if (parts[0] == "." && parts[1] != "")
-                return FindDirectory(parts[1], current);
-            else if (parts[0] == ".." && parts[1] != "")
-                return FindDirectory(parts[1], current.HeadDirectory ?? current);
-            else if (parts[0] != "" && parts[1] != "")
+            foreach (string part in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
             {
-                var findedDirectory = FindLocalDirectory(parts[0], current);
-                if (findedDirectory != null)
-                    return FindDirectory(parts[1], findedDirectory);
+                directory = part switch
+                {
+                    "." => directory,
+                    ".." => directory.HeadDirectory ?? directory,
+                    _ => FindLocalDirectory(part, directory)
+                };
+
+                if (directory == null)
+                    return null;
             }
 
-            return null;
+            return directory;
         }
 
         /// <summary>
@@ -296,26 +282,33 @@ namespace MIREAConfigManagment
         /// <summary>
         /// Восстановление ссылок на головные директории для директорий и файлов
         /// </summary>
-        private static void RestoreHeads()
+        /// <param name="root">Корневая директория из файла VFS.</param>
+        private static void RestoreHeads(DirectoryModel root)
         {
             Stack<DirectoryModel> dirsToRehead = new();
 
-            Global.RootDirectory.HeadDirectory = null;
-
-            dirsToRehead.Push(Global.RootDirectory);
+            dirsToRehead.Push(root);
 
             while (dirsToRehead.Count > 0)
             {
                 var lastDir = dirsToRehead.Pop();
+                if (lastDir.Directories == null || lastDir.Files == null)
+                    throw new JsonException();
 
                 foreach (var dir in lastDir.Directories)
                 {
+                    if (dir == null)
+                        throw new JsonException();
+
                     dir.HeadDirectory = lastDir;
                     dirsToRehead.Push(dir);
                 }
 
                 foreach (var file in lastDir.Files)
                 {
+                    if (file == null || file.Content == null)
+                        throw new JsonException();
+
                     file.HeadDirectory = lastDir;
                 }
             }

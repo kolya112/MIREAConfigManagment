@@ -36,7 +36,7 @@
 
 ## Сборка и запуск
 
-Для сборки и запуска из исходников нужен .NET 10 SDK. Выполни команды из корня репозитория.
+Для сборки и запуска из исходников нужен .NET 10 SDK. Команды выполняются из корня репозитория.
 
 ```sh
 dotnet build src/MIREAConfigManagment -c Release
@@ -44,12 +44,12 @@ dotnet test tests/REPLTests
 dotnet run --project src/MIREAConfigManagment
 ```
 
-Чтобы проверить стартовый сценарий, запусти собранную программу с параметрами из каталога `tests/execute`.
+Для проверки стартового сценария нужно запустить собранную программу из каталога `tests/execute`.
 
 ```sh
 dotnet "<сборка>/MIREAConfigManagment.dll" "fixtures/vfs-basic.json" \
     "user@pc:~$ " "demo.log" "fixtures/startup-basic.txt"
 ```
 
-В Windows готовые сценарии `.bat` запускаются из того же каталога. Добавь каталог с собранным
-`MIREAConfigManagment.exe` в `PATH` перед их запуском.
+В Windows готовые сценарии `.bat` запускаются из того же каталога. Перед запуском нужно добавить
+каталог с собранным `MIREAConfigManagment.exe` в `PATH`.

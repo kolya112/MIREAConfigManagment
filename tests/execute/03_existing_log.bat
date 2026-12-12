@@ -1,1 +1,4 @@
-MIREAConfigManagment.exe "fixtures\vfs-basic.json" "user@pc:~$ " "fixtures\existing-log.json" "fixtures\startup-environment.txt"
+@echo off
+copy /Y "fixtures\existing-log.json" "existing-session.log" >nul || exit /b 1
+MIREAConfigManagment.exe "fixtures\vfs-basic.json" "user@pc:~$ " "existing-session.log" ^
+    "fixtures\startup-environment.txt"

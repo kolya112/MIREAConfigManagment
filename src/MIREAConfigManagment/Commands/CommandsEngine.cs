@@ -12,8 +12,11 @@ namespace MIREAConfigManagment.Commands
         /// <param name="input">входная строка</param>
         internal static void Parse(string input)
         {
-            string[] commandSplit = input.Split(' ', 
+            string[] commandSplit = input.Split(' ',
                 StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (commandSplit.Length == 0)
+                return;
+
             string command = commandSplit[0];
             string[] args = commandSplit.Skip(1).ToArray();
 
@@ -48,24 +51,49 @@ namespace MIREAConfigManagment.Commands
                     break;
                 case "history":
                     LogsHandler.PushLog(command, args);
-                    foreach (string historyRecord in Global.CommandsHistory)
-                        Console.WriteLine(historyRecord);
+                    PrintHistory();
                     break;
                 case "exit":
                     LogsHandler.PushLog(command, args);
                     Environment.Exit(0);
                     break;
                 case "echo":
-                    if (args.Length > 0)
-                    { LogsHandler.PushLog(command, args); Console.WriteLine(string.Join(' ', args)); }
+                    Echo(command, args);
                     break;
                 case "regvar":
-                    if (args.Length == TWO)
-                    { LogsHandler.PushLog(command, args); Environment.SetEnvironmentVariable(args[0], args[1]); }
+                    RegisterVariable(command, args);
                     break;
                 default:
-                    Console.WriteLine("Command not found"); break;
+                    Console.WriteLine("Command not found");
+                    break;
             }
+        }
+
+        /// <summary>Выводит команды текущего сеанса.</summary>
+        private static void PrintHistory()
+        {
+            foreach (string historyRecord in Global.CommandsHistory)
+                Console.WriteLine(historyRecord);
+        }
+
+        /// <summary>Записывает команду в журнал и выводит её аргументы.</summary>
+        private static void Echo(string command, string[] args)
+        {
+            if (args.Length == 0)
+                return;
+
+            LogsHandler.PushLog(command, args);
+            Console.WriteLine(string.Join(' ', args));
+        }
+
+        /// <summary>Создаёт переменную окружения текущего процесса.</summary>
+        private static void RegisterVariable(string command, string[] args)
+        {
+            if (args.Length != TWO)
+                return;
+
+            LogsHandler.PushLog(command, args);
+            Environment.SetEnvironmentVariable(args[0], args[1]);
         }
     }
 }

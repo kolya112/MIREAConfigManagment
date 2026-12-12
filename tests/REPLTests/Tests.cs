@@ -6,7 +6,7 @@ namespace REPLTests
     public class Tests
     {
         [Fact]
-        public void RandomTextCommandType()
+        public void UnknownCommand()
         {
             var standartOut = Console.Out;
             using var stringWriter = new StringWriter();
@@ -14,8 +14,7 @@ namespace REPLTests
 
             try
             {
-                var rnd = new Random();
-                string input = rnd.GetHexString(rnd.Next(50));
+                const string input = "unknown_test_command";
 
                 CommandsEngine.Parse(input);
 
@@ -28,9 +27,10 @@ namespace REPLTests
         }
 
         [Theory]
-        [InlineData("cd", "cd")]
-        [InlineData("cd --test-param", "cd --test-param")]
-        [InlineData("cd --test-param1 --test-param2", "cd --test-param1 --test-param2")]
+        [InlineData("cd /", "")]
+        [InlineData("cd", "Указан некорректный путь к директории")]
+        [InlineData("cd /missing", "Директории по указанному пути не существует")]
+        [InlineData("cd / /missing", "Указан некорректный путь к директории")]
         public void CheckCdCommandResult(string input, string output)
         {
             var standartOut = Console.Out;
@@ -50,9 +50,9 @@ namespace REPLTests
         }
 
         [Theory]
-        [InlineData("ls", "ls")]
-        [InlineData("ls --test-param", "ls --test-param")]
-        [InlineData("ls --test-param1 --test-param2", "ls --test-param1 --test-param2")]
+        [InlineData("ls /", "Директории:Файлы:")]
+        [InlineData("ls /missing", "Директория по указанному пути не найдена")]
+        [InlineData("ls / /missing", "")]
         public void CheckLsCommandResult(string input, string output)
         {
             var standartOut = Console.Out;
